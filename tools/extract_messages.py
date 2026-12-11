@@ -27,6 +27,7 @@ import lxml.html
 GUID = "ed03b895-23d7-4d2a-874e-379172015ebe"
 DATA_URI = re.compile(r"data:image/([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)")
 BR = object()
+EXCLUDED_IDS = {80667}  # empty draft "Nas pegadas do Conde Drácula" (only "sem texto")
 
 DROP_TAGS = {"script", "style", "meta", "title", "link", "head", "xml", "object", "embed", "iframe", "map", "area"}
 INLINE = {"strong": "strong", "b": "strong", "em": "em", "i": "em", "a": "a", "sup": "sup", "sub": "sub"}
@@ -637,6 +638,8 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     used, metas = set(), []
     for row in rows:
+        if row["mensagemId"] in EXCLUDED_IDS:
+            continue
         metas.append(process(row, source_index, out_dir, used))
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as fh:
         json.dump(metas, fh, ensure_ascii=False, indent=1)
